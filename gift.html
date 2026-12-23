@@ -952,7 +952,7 @@
   <div class="px-dim" id="pxDim"></div>
   <div class="px-mail" id="pxMail">
     <span class="env">✉</span>
-    <span>你有一封新邮件<span class="dot"></span></span>
+    <span id="pxMailText">你有一封新邮件</span><span class="dot"></span>
   </div>
   <div class="px-letter px-dialog" id="gNote">
     <button class="px-x" id="gNoteX" aria-label="关闭">×</button>
@@ -3622,13 +3622,24 @@
       { ic:'🍪', nm:'姜饼人', type:'gingerbread', color:'gold',   line:'这块烤得有点笨，像我发消息前的样子。' },
       { ic:'🌰', nm:'松果',   type:'pinecone',    color:'red',    line:'圣诞快乐，我练了很久才敢说得这么轻。' },
       { ic:'🟣', nm:'紫彩球', type:'bauble',      color:'violet', line:'雪停之前，这棵树会一直亮着。' },
-      { ic:'🌟', nm:'尾星',   type:'star',        color:'pearl',  line:'最后这颗，留给下次：一次由你选地方的见面。' }
+      { ic:'🌟', nm:'尾星',   type:'star',        color:'pearl',  line:'最后这颗，留给下次。' }
     ],
-    finalText: '不用急着回我。圣诞快乐哦，还年轻呢享受吧~\n信就写到这里。\n—— 圣诞快乐',
-    coupon: '圣诞限定 · 一次由你选地方的见面 · 短期有效',
+    finalText: '圣诞快乐哦，我们还年轻享受一下吧先~\n—— 圣诞快乐',
+    coupon: '圣诞限定 · 完成一次能力范围内你的一个小小星愿',
     replyWord: '收到',
     completeText: '这棵树，现在完整了',
-    endLine: '这棵树，你亲手挂完了。圣诞快乐。'
+    endLine: '这棵树，你亲手挂完了。圣诞快乐。',
+    ui: {
+      wrapHint: '用手指慢慢划开这份圣诞礼物',
+      mailHint: '你有一封新邮件',
+      mailKicker: 'MAIL · 圣诞前夜',
+      finalKicker: 'QUEST COMPLETE · 信写完了',
+      stamp: '✓ 圣诞快乐',
+      endFin: '— 完 —',
+      endSub: 'MERRY CHRISTMAS · FOR YOU',
+      endFoot: '点空白处回到雪岛 · 点树顶还能放烟花',
+      trayTitle: '选一件，点一下树，把它挂上去'
+    }
   };
   /*__COPY_END__*/
   const DEFAULT_COPY = JSON.parse(JSON.stringify(GIFT_COPY));
@@ -3673,9 +3684,9 @@
       setTimeout(() => { $('pxComplete').classList.remove('show'); GIFT.finish(); }, 1900);
     },
     finish() {
-      $('gFinalKicker').textContent = 'QUEST COMPLETE · 信写完了';
+      $('gFinalKicker').textContent = GIFT.ui.finalKicker;
       $('gFinalCoupon').innerHTML = '';
-      $('gFinalFoot').innerHTML = '已送达 <span class="px-stamp">✓ 圣诞快乐</span>';
+      $('gFinalFoot').innerHTML = '已送达 <span class="px-stamp">' + GIFT.ui.stamp + '</span>';
       $('pxDim').classList.add('show');
       $('gFinal').classList.add('show');
       typeText($('gFinalText'), GIFT.finalText, () => {
@@ -3700,6 +3711,12 @@
   $('main-title').textContent = 'Merry Christmas';
   $('main-subtitle').textContent = '给 ' + GIFT.herName + ' 的圣诞树';
   $('pxEnd').querySelector('.px-end-line').innerHTML = GIFT.endLine;
+  $('gWrapHint').textContent = GIFT.ui.wrapHint;
+  $('pxMailText').textContent = GIFT.ui.mailHint;
+  $('pxEnd').querySelector('.px-end-fin').textContent = GIFT.ui.endFin;
+  $('pxEnd').querySelector('.px-end-sub').textContent = GIFT.ui.endSub;
+  $('pxEndFoot').textContent = GIFT.ui.endFoot;
+  $('gTrayTitle').textContent = GIFT.ui.trayTitle;
   updateDedicationDisplay();
   updateStats();
   syncUI();
@@ -3714,7 +3731,7 @@
       GIFT.selected = (GIFT.selected === i) ? -1 : i;
       renderTray();
       if (GIFT.selected >= 0) $('gTrayTitle').textContent = `点一下圣诞树，把「${it.nm}」挂上去`;
-      else $('gTrayTitle').textContent = '选一件，点一下树，把它挂上去';
+      else $('gTrayTitle').textContent = GIFT.ui.trayTitle;
     });
     trayItems.appendChild(b);
   });
@@ -3766,9 +3783,9 @@
     startGiftMusic();
     $('pxMail').classList.remove('show');
     [523, 659, 784].forEach((f, i) => setTimeout(() => blip(f), i * 80));
-    GIFT.openNote('MAIL · 圣诞前夜', '亲爱的' + GIFT.herName + '：\n\n' + GIFT.introLetter, () => {
+    GIFT.openNote(GIFT.ui.mailKicker, '亲爱的' + GIFT.herName + '：\n\n' + GIFT.introLetter, () => {
       $('gTray').classList.remove('hidden');
-      $('gTrayTitle').textContent = '选一件，点一下树，把它挂上去';
+      $('gTrayTitle').textContent = GIFT.ui.trayTitle;
       cfg.lightMode = 'warm'; cfg.glowScale = 85;
     });
   });
@@ -3807,10 +3824,10 @@
     g.fillStyle = '#a2552a'; g.font = '19px -apple-system,sans-serif'; g.fillText('获得物品！',128,666);
     g.fillStyle = '#6b3624'; g.font = '22px "Songti SC","STSong",serif'; g.fillText(GIFT.coupon,128,700);
     g.strokeStyle = '#a83328'; g.lineWidth = 2; g.strokeRect(520,742,120,34);
-    g.fillStyle = '#a83328'; g.font = 'bold 17px monospace'; g.fillText('✓ 圣诞快乐',530,766);
+    g.fillStyle = '#a83328'; g.font = 'bold 17px monospace'; g.fillText(GIFT.ui.stamp,530,766);
     g.fillStyle = '#c85a28'; g.beginPath(); g.moveTo(622,798); g.lineTo(622,814); g.lineTo(638,806); g.closePath(); g.fill();
     g.textAlign = 'center'; g.fillStyle = 'rgba(243,238,228,.5)'; g.font = '20px -apple-system,sans-serif';
-    g.fillText('— 完 —  ·  MERRY CHRISTMAS',CW/2,930);
+    g.fillText(GIFT.ui.endFin + '  ·  MERRY CHRISTMAS',CW/2,930);
     const sheet = document.createElement('div');
     sheet.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(5,11,20,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;backdrop-filter:blur(6px)';
     const img = document.createElement('img');
@@ -3911,6 +3928,71 @@
     }, 900);
   }
   drawWrap();
+
+  /* ============ 改字面板：网址后加 ?edit=1 打开 ============ */
+  (function initEditor() {
+    if (!/[?&]edit=1(?:&|$)/.test(location.search)) return;
+    const ed = $('giftEditor'), body = $('edBody');
+    ed.classList.add('on');
+    const fields = [];
+    function sec(title) {
+      const d = document.createElement('div'); d.className = 'ed-sec'; d.textContent = title; body.appendChild(d);
+    }
+    function fld(label, get, set, multi) {
+      const row = document.createElement('div'); row.className = 'ed-row';
+      const lb = document.createElement('label'); lb.textContent = label;
+      const inp = document.createElement(multi ? 'textarea' : 'input');
+      inp.value = get(); if (multi) inp.rows = 4;
+      row.append(lb, inp); body.appendChild(row);
+      fields.push({ set: () => set(inp.value) });
+    }
+    sec('称呼与开场');
+    fld('她的称呼（自动用于顶部与「亲爱的X：」）', () => GIFT_COPY.herName, v => GIFT_COPY.herName = v, false);
+    fld('开场信正文', () => GIFT_COPY.introLetter, v => GIFT_COPY.introLetter = v, true);
+    sec('十件挂饰（名称 / 挂上后弹出的话）');
+    GIFT_COPY.items.forEach((it, i) => {
+      fld(`${i + 1}. ${it.ic} 名称`, () => it.nm, v => it.nm = v, false);
+      fld(`${i + 1}. ${it.ic} 台词`, () => it.line, v => it.line = v, true);
+    });
+    sec('结尾与终幕');
+    fld('通关横幅副标题', () => GIFT_COPY.completeText, v => GIFT_COPY.completeText = v, false);
+    fld('最终信正文', () => GIFT_COPY.finalText, v => GIFT_COPY.finalText = v, true);
+    fld('获得物品文案', () => GIFT_COPY.coupon, v => GIFT_COPY.coupon = v, false);
+    fld('终幕卡正文', () => GIFT_COPY.endLine, v => GIFT_COPY.endLine = v, false);
+    sec('其他界面文字');
+    const uiLabels = {
+      wrapHint: '拆包装提示', mailHint: '新邮件提示', mailKicker: '开场信抬头',
+      finalKicker: '最终信抬头', stamp: '红章文字', endFin: '终幕大字',
+      endSub: '终幕副标题', endFoot: '终幕底部提示', trayTitle: '托盘提示'
+    };
+    Object.keys(uiLabels).forEach(k => fld(uiLabels[k], () => GIFT_COPY.ui[k], v => GIFT_COPY.ui[k] = v, false));
+
+    function collect() { fields.forEach(f => f.set()); return JSON.stringify(GIFT_COPY, null, 2); }
+    $('edApply').addEventListener('click', () => {
+      try { localStorage.setItem('handmadeGiftCopy', collect()); } catch (e) {}
+      location.href = location.pathname;
+    });
+    $('edReset').addEventListener('click', () => {
+      try { localStorage.removeItem('handmadeGiftCopy'); } catch (e) {}
+      location.href = location.pathname + '?edit=1';
+    });
+    $('edExport').addEventListener('click', async () => {
+      const json = collect();
+      let src;
+      try { src = await fetch(location.pathname, { cache: 'no-store' }).then(r => r.text()); }
+      catch (e) { src = document.documentElement.outerHTML; }
+      const a = '/*__COPY_START__*/', b = '/*__COPY_END__*/';
+      const i = src.indexOf(a), j = src.indexOf(b);
+      if (i >= 0 && j > i) src = src.slice(0, i + a.length) + '\n  const GIFT_COPY = ' + json + ';\n  ' + src.slice(j);
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/html;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url; link.download = 'christmas-gift.html'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      $('edTip').textContent = '已导出 christmas-gift.html';
+    });
+    $('edClose').addEventListener('click', () => { location.href = location.pathname; });
+    $('edTip').textContent = '改完点「应用并预览」；想再打开面板在网址后加 ?edit=1';
+  })();
 
   resize();
   requestAnimationFrame(loop);
